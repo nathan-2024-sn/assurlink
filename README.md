@@ -17,3 +17,20 @@ Le service NestJS est situé dans `openapi/server-stubs/nestjs`.
 
 - `.github/workflows/deploy-nestjs.yml` construit l'application et pousse une image Docker vers GitHub Container Registry (`ghcr.io`).
 - Le service Docker est prêt à être déployé sur Render ou tout autre runtime Docker.
+
+## Déploiement gratuit
+
+### Option 1 : Vercel (offre Hobby gratuite, usage non commercial)
+
+1. Ouvrez vercel.com, puis Add New, Project.
+2. Importez le dépôt `nathan-2024-sn/assurlink`.
+3. Root Directory : `openapi/server-stubs/nestjs`. Framework : NestJS. Install Command : `npm ci`.
+4. Cliquez sur Deploy. L'API répond sur `https://<projet>.vercel.app/api/v1/health`.
+
+Limite : sur Vercel, chaque requête peut tourner sur une instance différente. La télémétrie et le cache d'idempotence, gardés en mémoire, ne sont donc pas partagés entre requêtes.
+
+### Option 2 : Render (offre Free)
+
+1. Ouvrez dashboard.render.com, puis New, Blueprint.
+2. Choisissez le dépôt `nathan-2024-sn/assurlink`. Render lit `render.yaml`.
+3. Validez. Le service s'endort après 15 minutes sans trafic et met environ une minute à se réveiller.
