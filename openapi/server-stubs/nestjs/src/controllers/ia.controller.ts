@@ -2,7 +2,7 @@ import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post } fro
 import { PersonalizationService } from '../ia/personalization.service';
 import { RiskScoringService } from '../ia/risk-scoring.service';
 import { MAX_EVENTS_PER_BATCH, TelemetryService } from '../ia/telemetry.service';
-import { parseProductLine, parseProfile, parseTelemetry } from '../ia/validation';
+import { parseObjectBody, parseProductLine, parseProfile, parseTelemetry } from '../ia/validation';
 
 @Controller('organizations/:orgId/ia')
 export class IaController {
@@ -15,29 +15,31 @@ export class IaController {
   // PRÉVENTIF : score de risque explicable et recommandations de prévention.
   @Post('risk-assessments')
   @HttpCode(200)
-  assessRisk(@Body() body: any) {
+  assessRisk(@Body() rawBody: unknown) {
+    const body = parseObjectBody(rawBody);
     return this.scoring.assess(
-      parseProductLine(body?.product_line),
-      parseProfile(body?.profile),
-      parseTelemetry(body?.telemetry),
+      parseProductLine(body.product_line),
+      parseProfile(body.profile),
+      parseTelemetry(body.telemetry),
     );
   }
 
   // PERSONNALISATION : offre et options adaptées au profil de l'assuré.
   @Post('personalized-offers')
   @HttpCode(200)
-  personalize(@Body() body: any) {
-    const line = parseProductLine(body?.product_line);
-    const profile = parseProfile(body?.profile);
-    const risk = this.scoring.assess(line, profile, parseTelemetry(body?.telemetry));
+  personalize(@Body() rawBody: unknown) {
+    const body = parseObjectBody(rawBody);
+    const line = parseProductLine(body.product_line);
+    const profile = parseProfile(body.profile);
+    const risk = this.scoring.assess(line, profile, parseTelemetry(body.telemetry));
     return { ...this.personalization.buildOffer(line, profile, risk), risk_class: risk.risk_class };
   }
 
   // HAUT DÉBIT : ingestion par lots des événements des objets connectés.
   @Post('telemetry/events')
   @HttpCode(202)
-  ingest(@Param('orgId') orgId: string, @Body() body: any) {
-    const events = body?.events;
+  ingest(@Param('orgId') orgId: string, @Body() rawBody: unknown) {
+    const events = parseObjectBody(rawBody).events;
     if (!Array.isArray(events) || events.length === 0) {
       throw new BadRequestException('events doit être un tableau non vide');
     }

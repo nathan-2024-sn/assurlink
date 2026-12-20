@@ -10,7 +10,7 @@ Le service NestJS est situé dans `openapi/server-stubs/nestjs`.
 
 - Le fichier `render.yaml` configure un service `assurlink-server` en mode Docker.
 - Render utilisera `openapi/server-stubs/nestjs/Dockerfile` pour construire l'image.
-- Le service écoute sur le port `1000`.
+- Render fournit le port via la variable `PORT`. Le serveur l'utilise (3000 par défaut en local).
 - Le déploiement automatique est activé pour la branche `main`.
 
 ## Workflow GitHub Actions

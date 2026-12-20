@@ -5,9 +5,8 @@ services:
     plan: free
     branch: main
     dockerfilePath: openapi/server-stubs/nestjs/Dockerfile
+    dockerContext: openapi/server-stubs/nestjs
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: '1000'

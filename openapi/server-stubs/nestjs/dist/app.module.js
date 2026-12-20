@@ -12,6 +12,7 @@ const auth_controller_1 = require("./controllers/auth.controller");
 const quotes_controller_1 = require("./controllers/quotes.controller");
 const health_controller_1 = require("./controllers/health.controller");
 const ia_controller_1 = require("./controllers/ia.controller");
+const root_controller_1 = require("./controllers/root.controller");
 const risk_scoring_service_1 = require("./ia/risk-scoring.service");
 const personalization_service_1 = require("./ia/personalization.service");
 const telemetry_service_1 = require("./ia/telemetry.service");
@@ -21,7 +22,7 @@ exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [],
-        controllers: [auth_controller_1.AuthController, quotes_controller_1.QuotesController, health_controller_1.HealthController, ia_controller_1.IaController],
+        controllers: [root_controller_1.RootController, auth_controller_1.AuthController, quotes_controller_1.QuotesController, health_controller_1.HealthController, ia_controller_1.IaController],
         providers: [risk_scoring_service_1.RiskScoringService, personalization_service_1.PersonalizationService, telemetry_service_1.TelemetryService],
     })
 ], AppModule);

@@ -25,19 +25,21 @@ let IaController = class IaController {
         this.telemetry = telemetry;
     }
     // PRÉVENTIF : score de risque explicable et recommandations de prévention.
-    assessRisk(body) {
-        return this.scoring.assess((0, validation_1.parseProductLine)(body?.product_line), (0, validation_1.parseProfile)(body?.profile), (0, validation_1.parseTelemetry)(body?.telemetry));
+    assessRisk(rawBody) {
+        const body = (0, validation_1.parseObjectBody)(rawBody);
+        return this.scoring.assess((0, validation_1.parseProductLine)(body.product_line), (0, validation_1.parseProfile)(body.profile), (0, validation_1.parseTelemetry)(body.telemetry));
     }
     // PERSONNALISATION : offre et options adaptées au profil de l'assuré.
-    personalize(body) {
-        const line = (0, validation_1.parseProductLine)(body?.product_line);
-        const profile = (0, validation_1.parseProfile)(body?.profile);
-        const risk = this.scoring.assess(line, profile, (0, validation_1.parseTelemetry)(body?.telemetry));
+    personalize(rawBody) {
+        const body = (0, validation_1.parseObjectBody)(rawBody);
+        const line = (0, validation_1.parseProductLine)(body.product_line);
+        const profile = (0, validation_1.parseProfile)(body.profile);
+        const risk = this.scoring.assess(line, profile, (0, validation_1.parseTelemetry)(body.telemetry));
         return { ...this.personalization.buildOffer(line, profile, risk), risk_class: risk.risk_class };
     }
     // HAUT DÉBIT : ingestion par lots des événements des objets connectés.
-    ingest(orgId, body) {
-        const events = body?.events;
+    ingest(orgId, rawBody) {
+        const events = (0, validation_1.parseObjectBody)(rawBody).events;
         if (!Array.isArray(events) || events.length === 0) {
             throw new common_1.BadRequestException('events doit être un tableau non vide');
         }
