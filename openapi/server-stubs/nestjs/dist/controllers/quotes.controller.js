@@ -14,10 +14,62 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.QuotesController = void 0;
 const common_1 = require("@nestjs/common");
+const crypto_1 = require("crypto");
+const personalization_service_1 = require("../ia/personalization.service");
+const risk_scoring_service_1 = require("../ia/risk-scoring.service");
+const validation_1 = require("../ia/validation");
+const QUOTE_VALIDITY_DAYS = 30;
 let QuotesController = class QuotesController {
+    constructor(scoring, personalization) {
+        this.scoring = scoring;
+        this.personalization = personalization;
+        // Devis instantanés déjà émis, indexés par clé d'idempotence (mémoire, MVP).
+        this.instantByKey = new Map();
+    }
     create(orgId, body, idempotencyKey) {
         // TODO: implement quote creation
         return { id: 'quote-uuid', status: 'draft', ...body };
+    }
+    // INSTANTANÉITÉ : devis calculé en une seule requête à partir du profil
+    // et des données connectées, sans intervention manuelle.
+    instant(orgId, body, idempotencyKey) {
+        const cacheKey = idempotencyKey ? `${orgId}:${idempotencyKey}` : undefined;
+        if (cacheKey && this.instantByKey.has(cacheKey))
+            return this.instantByKey.get(cacheKey);
+        const started = process.hrtime.bigint();
+        const line = (0, validation_1.parseProductLine)(body?.product_line);
+        const profile = (0, validation_1.parseProfile)(body?.profile);
+        const risk = this.scoring.assess(line, profile, (0, validation_1.parseTelemetry)(body?.telemetry));
+        const offer = this.personalization.buildOffer(line, profile, risk);
+        const selected = Array.isArray(body?.selected_options) ? body.selected_options : [];
+        const options = offer.recommended_options.filter((o) => selected.includes(o.code));
+        const monthly = offer.base_monthly_premium_xof + options.reduce((s, o) => s + o.monthly_premium_xof, 0);
+        const validUntil = new Date(Date.now() + QUOTE_VALIDITY_DAYS * 86400000);
+        const quote = {
+            id: (0, crypto_1.randomUUID)(),
+            organization_id: orgId,
+            product_id: body?.product_id ?? line,
+            customer_id: profile.customer_id ?? null,
+            status: 'quoted',
+            currency: 'XOF',
+            monthly_premium_xof: monthly,
+            premium_amount: monthly * 12,
+            selected_options: options,
+            available_options: offer.recommended_options,
+            services: offer.services,
+            risk: {
+                score: risk.score,
+                risk_class: risk.risk_class,
+                pricing_coefficient: risk.pricing_coefficient,
+                factors: risk.factors,
+            },
+            prevention_recommendations: risk.prevention_recommendations,
+            valid_until: validUntil.toISOString(),
+            processing_time_ms: Number(process.hrtime.bigint() - started) / 1e6,
+        };
+        if (cacheKey)
+            this.instantByKey.set(cacheKey, quote);
+        return quote;
     }
 };
 exports.QuotesController = QuotesController;
@@ -30,7 +82,18 @@ __decorate([
     __metadata("design:paramtypes", [String, Object, String]),
     __metadata("design:returntype", void 0)
 ], QuotesController.prototype, "create", null);
+__decorate([
+    (0, common_1.Post)('instant'),
+    __param(0, (0, common_1.Param)('orgId')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Headers)('Idempotency-Key')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, String]),
+    __metadata("design:returntype", void 0)
+], QuotesController.prototype, "instant", null);
 exports.QuotesController = QuotesController = __decorate([
-    (0, common_1.Controller)('organizations/:orgId/quotes')
+    (0, common_1.Controller)('organizations/:orgId/quotes'),
+    __metadata("design:paramtypes", [risk_scoring_service_1.RiskScoringService,
+        personalization_service_1.PersonalizationService])
 ], QuotesController);
 //# sourceMappingURL=quotes.controller.js.map

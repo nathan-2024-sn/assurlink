@@ -16,3 +16,8 @@ H1,Infra,CI/CD pipeline + deploy,"GitHub Actions + Render deployment, Vercel for
 H2,Infra,Backups & DB PITR,"RDS snapshots and restore runbook",8,64,"mvp,infra"
 I1,Docs,OpenAPI + Postman collection,"Finalize OpenAPI and provide Postman collection",5,40,"mvp,docs"
 J1,Ops,Monitoring basics,"Prometheus/Grafana basic metrics and alerts",8,64,"mvp,infra"
+K1,IA & IoT,Préventif : score de risque explicable,"Score 0-100, classes A-D, coefficient tarifaire borné, recommandations de prévention (auto, santé, habitation)",8,64,"ia,backend"
+K2,IA & IoT,Personnalisation : offre sur mesure,"Options et services proposés selon profil, ayants droit, revenu et classe de risque",8,64,"ia,backend"
+K3,IA & IoT,Haut débit : ingestion télémétrie IoT,"Ingestion par lots (5 000 événements), synthèse par assuré. Stockage mémoire à remplacer par file de messages + base séries temporelles",13,104,"ia,backend,infra"
+K4,IA & IoT,Instantanéité : devis instantané,"Devis calculé en une requête, idempotent, validité 30 jours",8,64,"ia,backend"
+K5,IA & IoT,Calibrage du modèle de risque,"Remplacer le barème de démonstration par un modèle calibré sur les données réelles du portefeuille + consentement et protection des données (loi 2008-12, CDP)",21,168,"ia,data,conformite"

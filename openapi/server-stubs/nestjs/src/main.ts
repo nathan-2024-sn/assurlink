@@ -1,9 +1,12 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Lots de télémétrie IoT volumineux (jusqu'à 5 000 événements par requête).
+  app.useBodyParser('json', { limit: '5mb' });
   app.setGlobalPrefix('api/v1');
   app.enableCors();
 

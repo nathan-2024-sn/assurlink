@@ -5,6 +5,8 @@ const core_1 = require("@nestjs/core");
 const app_module_1 = require("./app.module");
 async function bootstrap() {
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
+    // Lots de télémétrie IoT volumineux (jusqu'à 5 000 événements par requête).
+    app.useBodyParser('json', { limit: '5mb' });
     app.setGlobalPrefix('api/v1');
     app.enableCors();
     const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;

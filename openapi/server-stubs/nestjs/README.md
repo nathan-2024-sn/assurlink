@@ -1,8 +1,17 @@
-# Server stubs (NestJS) - minimal skeleton
+# Server stubs (NestJS)
 
-This folder is a starting point for server stubs generated from OpenAPI. It includes controllers and DTO placeholders for core endpoints.
+Squelette de serveur issu de la spec OpenAPI, enrichi d'un module IA et objets connectés.
 
-Files:
-- package.json
+Fichiers :
 - src/controllers/auth.controller.ts
-- src/controllers/quotes.controller.ts
+- src/controllers/quotes.controller.ts : création de devis et devis instantané (`POST quotes/instant`)
+- src/controllers/ia.controller.ts : score de risque, offre personnalisée, ingestion télémétrie IoT
+- src/ia/ : services de scoring, de personnalisation et de télémétrie
+
+Détail fonctionnel : `docs/IA-ASSURANCE.md` à la racine du dépôt.
+
+Lancer en local :
+
+```bash
+npm install && npm run build && npm start
+```
