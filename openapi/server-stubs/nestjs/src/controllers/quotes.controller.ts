@@ -29,7 +29,7 @@ export class QuotesController {
   // et des données connectées, sans intervention manuelle.
   @Post('instant')
   instant(@Param('orgId') orgId: string, @Body() rawBody: unknown, @Headers('idempotency-key') idempotencyKey?: string) {
-    const cacheKey = idempotencyKey ? `${orgId}:${idempotencyKey}` : undefined;
+    const cacheKey = idempotencyKey ? JSON.stringify([orgId, idempotencyKey]) : undefined;
     if (cacheKey && this.instantByKey.has(cacheKey)) return this.instantByKey.get(cacheKey);
 
     const started = process.hrtime.bigint();

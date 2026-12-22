@@ -10,3 +10,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Supabase Auth. Render demande AUTH_ISSUER à la création (docs/AUTHENTIFICATION.md)
+      - key: AUTH_ISSUER
+        sync: false
+      - key: AUTH_AUDIENCE
+        value: authenticated
+      - key: AUTH_ORG_CLAIM
+        value: app_metadata.org_id

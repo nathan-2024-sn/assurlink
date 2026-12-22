@@ -36,7 +36,7 @@ let QuotesController = class QuotesController {
     // INSTANTANÉITÉ : devis calculé en une seule requête à partir du profil
     // et des données connectées, sans intervention manuelle.
     instant(orgId, rawBody, idempotencyKey) {
-        const cacheKey = idempotencyKey ? `${orgId}:${idempotencyKey}` : undefined;
+        const cacheKey = idempotencyKey ? JSON.stringify([orgId, idempotencyKey]) : undefined;
         if (cacheKey && this.instantByKey.has(cacheKey))
             return this.instantByKey.get(cacheKey);
         const started = process.hrtime.bigint();

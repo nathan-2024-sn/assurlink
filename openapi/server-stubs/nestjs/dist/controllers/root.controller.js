@@ -11,6 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.RootController = void 0;
 const common_1 = require("@nestjs/common");
+const public_decorator_1 = require("../auth/public.decorator");
 // Page d'accueil de l'API : évite une 404 sur l'URL de base et liste les routes.
 let RootController = class RootController {
     index() {
@@ -19,7 +20,7 @@ let RootController = class RootController {
             version: '1.1.0',
             health: '/api/v1/health',
             routes: [
-                'POST /api/v1/auth/login',
+                'GET /api/v1/users/me',
                 'POST /api/v1/organizations/{orgId}/quotes',
                 'POST /api/v1/organizations/{orgId}/quotes/instant',
                 'POST /api/v1/organizations/{orgId}/ia/risk-assessments',
@@ -38,6 +39,7 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], RootController.prototype, "index", null);
 exports.RootController = RootController = __decorate([
+    (0, public_decorator_1.Public)(),
     (0, common_1.Controller)()
 ], RootController);
 //# sourceMappingURL=root.controller.js.map

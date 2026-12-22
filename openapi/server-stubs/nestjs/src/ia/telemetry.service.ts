@@ -22,7 +22,7 @@ export class TelemetryService {
         if (errors.length < 20) errors.push(`événement ${i} : ${problem}`);
         return;
       }
-      const key = `${orgId}:${e.customer_id}`;
+      const key = JSON.stringify([orgId, e.customer_id]);
       let list = this.store.get(key);
       if (!list) {
         if (this.store.size >= MAX_TRACKED_CUSTOMERS) {
@@ -40,7 +40,7 @@ export class TelemetryService {
   }
 
   summary(orgId: string, customerId: string) {
-    const events = this.store.get(`${orgId}:${customerId}`) ?? [];
+    const events = this.store.get(JSON.stringify([orgId, customerId])) ?? [];
     // Objet sans prototype : un type d'événement nommé « __proto__ » reste une simple clé.
     const byType: Record<string, { count: number; avg_value: number | null }> = Object.create(null);
     for (const e of events) {
