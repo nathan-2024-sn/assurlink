@@ -16,13 +16,17 @@ exports.AuthController = void 0;
 const common_1 = require("@nestjs/common");
 let AuthController = class AuthController {
     login(body) {
-        // TODO: implement login logic using Auth0
+        if (!body || typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username || !body.password) {
+            throw new common_1.BadRequestException('username et password sont obligatoires');
+        }
+        // TODO: vérifier les identifiants avec Auth0. Ce stub n'émet aucun jeton.
         return { mfa_required: false };
     }
 };
 exports.AuthController = AuthController;
 __decorate([
     (0, common_1.Post)('login'),
+    (0, common_1.HttpCode)(200),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),

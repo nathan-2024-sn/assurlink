@@ -139,6 +139,96 @@ components:
         mime: { type: string }
         size: { type: integer }
 
+    InsuredProfile:
+      type: object
+      required: [age]
+      properties:
+        customer_id: { type: string }
+        age: { type: integer, minimum: 0, maximum: 120 }
+        region: { type: string }
+        occupation: { type: string }
+        dependents: { type: integer, minimum: 0 }
+        claims_last_3_years: { type: integer, minimum: 0 }
+        monthly_income_xof: { type: number, minimum: 0 }
+    TelemetrySummary:
+      type: object
+      description: Données agrégées issues d'objets connectés (IoT). Toutes optionnelles.
+      properties:
+        km_per_month: { type: number }
+        harsh_braking_per_100km: { type: number }
+        speeding_ratio: { type: number, minimum: 0, maximum: 1 }
+        night_driving_ratio: { type: number, minimum: 0, maximum: 1 }
+        avg_daily_steps: { type: number }
+        avg_sleep_hours: { type: number }
+        smoke_detector: { type: boolean }
+        water_leak_sensor: { type: boolean }
+        alarm_system: { type: boolean }
+    IaRequest:
+      type: object
+      required: [product_line, profile]
+      properties:
+        product_line: { type: string, enum: [auto, sante, habitation] }
+        profile: { $ref: '#/components/schemas/InsuredProfile' }
+        telemetry: { $ref: '#/components/schemas/TelemetrySummary' }
+    RiskFactor:
+      type: object
+      properties:
+        code: { type: string }
+        label: { type: string }
+        impact: { type: number }
+    RiskAssessment:
+      type: object
+      properties:
+        product_line: { type: string }
+        score: { type: number, minimum: 0, maximum: 100 }
+        risk_class: { type: string, enum: [A, B, C, D] }
+        pricing_coefficient: { type: number, minimum: 0.8, maximum: 1.4 }
+        factors: { type: array, items: { $ref: '#/components/schemas/RiskFactor' } }
+        prevention_recommendations: { type: array, items: { type: string } }
+        data_sources: { type: array, items: { type: string } }
+    CoverageOption:
+      type: object
+      properties:
+        code: { type: string }
+        label: { type: string }
+        monthly_premium_xof: { type: number }
+        reason: { type: string }
+    PersonalizedOffer:
+      type: object
+      properties:
+        product_line: { type: string }
+        base_monthly_premium_xof: { type: number }
+        recommended_options: { type: array, items: { $ref: '#/components/schemas/CoverageOption' } }
+        services: { type: array, items: { type: string } }
+        risk_class: { type: string, enum: [A, B, C, D] }
+    TelemetryEvent:
+      type: object
+      required: [device_id, customer_id, type, timestamp]
+      properties:
+        device_id: { type: string }
+        customer_id: { type: string }
+        type: { type: string, example: harsh_braking }
+        value: { type: number }
+        timestamp: { type: string, format: date-time }
+    InstantQuote:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        organization_id: { type: string }
+        product_id: { type: string }
+        customer_id: { type: string, nullable: true }
+        status: { type: string, example: quoted }
+        currency: { type: string, example: XOF }
+        monthly_premium_xof: { type: number }
+        premium_amount: { type: number, description: Prime annuelle }
+        selected_options: { type: array, items: { $ref: '#/components/schemas/CoverageOption' } }
+        available_options: { type: array, items: { $ref: '#/components/schemas/CoverageOption' } }
+        services: { type: array, items: { type: string } }
+        risk: { type: object }
+        prevention_recommendations: { type: array, items: { type: string } }
+        valid_until: { type: string, format: date-time }
+        processing_time_ms: { type: number }
+
 security:
   - bearerAuth: []
 
@@ -174,3 +264,105 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+
+  /organizations/{orgId}/quotes/instant:
+    post:
+      tags: [quotes, ia]
+      summary: "Instantanéité : devis calculé en une requête (score de risque + offre personnalisée)"
+      parameters:
+        - { name: orgId, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/IaRequest'
+                - type: object
+                  properties:
+                    product_id: { type: string }
+                    selected_options: { type: array, items: { type: string } }
+      responses:
+        "201":
+          description: devis émis
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InstantQuote' }
+        "400": { description: requête invalide }
+  /organizations/{orgId}/ia/risk-assessments:
+    post:
+      tags: [ia]
+      summary: "Préventif : score de risque explicable et recommandations de prévention"
+      parameters:
+        - { name: orgId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IaRequest' }
+      responses:
+        "200":
+          description: évaluation du risque
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RiskAssessment' }
+        "400": { description: requête invalide }
+  /organizations/{orgId}/ia/personalized-offers:
+    post:
+      tags: [ia]
+      summary: "Personnalisation : offre, options et services adaptés au profil"
+      parameters:
+        - { name: orgId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/IaRequest' }
+      responses:
+        "200":
+          description: offre personnalisée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalizedOffer' }
+        "400": { description: requête invalide }
+  /organizations/{orgId}/ia/telemetry/events:
+    post:
+      tags: [ia]
+      summary: "Haut débit : ingestion par lots des événements IoT (5 000 max par lot)"
+      parameters:
+        - { name: orgId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [events]
+              properties:
+                events:
+                  type: array
+                  maxItems: 5000
+                  items: { $ref: '#/components/schemas/TelemetryEvent' }
+      responses:
+        "202":
+          description: lot accepté
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted: { type: integer }
+                  rejected: { type: integer }
+                  errors: { type: array, items: { type: string } }
+        "400": { description: requête invalide }
+  /organizations/{orgId}/ia/telemetry/customers/{customerId}/summary:
+    get:
+      tags: [ia]
+      summary: Synthèse des événements IoT reçus pour un assuré
+      parameters:
+        - { name: orgId, in: path, required: true, schema: { type: string } }
+        - { name: customerId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: synthèse par type d'événement
