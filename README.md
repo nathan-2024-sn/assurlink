@@ -20,6 +20,10 @@ Le service NestJS est situé dans `openapi/server-stubs/nestjs`.
 
 ## Déploiement gratuit
 
+API en ligne : https://assurlink-api.vercel.app (projet Vercel `assurlink-api`, équipe nathan-2024-sns-projects). Santé : https://assurlink-api.vercel.app/api/v1/health
+
+Pour redéployer depuis `openapi/server-stubs/nestjs` : `vercel deploy --prod`.
+
 ### Option 1 : Vercel (offre Hobby gratuite, usage non commercial)
 
 1. Ouvrez vercel.com, puis Add New, Project.
