@@ -12,27 +12,22 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.AuthController = void 0;
+exports.UsersController = void 0;
 const common_1 = require("@nestjs/common");
-let AuthController = class AuthController {
-    login(body) {
-        if (!body || typeof body.username !== 'string' || typeof body.password !== 'string' || !body.username || !body.password) {
-            throw new common_1.BadRequestException('username et password sont obligatoires');
-        }
-        // TODO: vérifier les identifiants avec Auth0. Ce stub n'émet aucun jeton.
-        return { mfa_required: false };
+let UsersController = class UsersController {
+    me(request) {
+        return request.user;
     }
 };
-exports.AuthController = AuthController;
+exports.UsersController = UsersController;
 __decorate([
-    (0, common_1.Post)('login'),
-    (0, common_1.HttpCode)(200),
-    __param(0, (0, common_1.Body)()),
+    (0, common_1.Get)('me'),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
-], AuthController.prototype, "login", null);
-exports.AuthController = AuthController = __decorate([
-    (0, common_1.Controller)('auth')
-], AuthController);
-//# sourceMappingURL=auth.controller.js.map
+], UsersController.prototype, "me", null);
+exports.UsersController = UsersController = __decorate([
+    (0, common_1.Controller)('users')
+], UsersController);
+//# sourceMappingURL=users.controller.js.map

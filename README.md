@@ -38,3 +38,7 @@ Limite : sur Vercel, chaque requête peut tourner sur une instance différente. 
 1. Ouvrez dashboard.render.com, puis New, Blueprint.
 2. Choisissez le dépôt `nathan-2024-sn/assurlink`. Render lit `render.yaml`.
 3. Validez. Le service s'endort après 15 minutes sans trafic et met environ une minute à se réveiller.
+
+## Authentification
+
+L'API exige un jeton sur toutes les routes métier. Sans `AUTH_ISSUER` ni `AUTH_AUDIENCE`, ces routes répondent 503. Configuration : `docs/AUTHENTIFICATION.md`.

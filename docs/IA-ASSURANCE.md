@@ -37,6 +37,7 @@ ingestion de flux IoT volumineux et devis calculé en une seule requête.
 
 ```bash
 curl -X POST http://localhost:3000/api/v1/organizations/org1/quotes/instant \
+  -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -H 'Idempotency-Key: 123' \
   -d '{"product_line":"auto","profile":{"age":23},"telemetry":{"speeding_ratio":0.15},"selected_options":["assistance_0km"]}'
 ```

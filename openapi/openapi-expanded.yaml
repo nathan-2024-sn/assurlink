@@ -15,12 +15,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    oauth2:
-      type: oauth2
-      flows:
-        password:
-          tokenUrl: https://auth.assurlink.sn/oauth/token
-          scopes: {}
+      description: Jeton émis par le fournisseur d'identité (OpenID Connect). L'API vérifie sa signature et l'organisation.
 
   parameters:
     XRequestId:
@@ -50,6 +45,11 @@ components:
         type: string
         description: Cursor token (opaque)
 
+  responses:
+    Unauthorized: { description: "jeton manquant, invalide ou expiré" }
+    Forbidden: { description: organisation non autorisée pour cet utilisateur }
+    AuthUnavailable: { description: authentification non configurée ou fournisseur injoignable }
+
   schemas:
     Problem:
       type: object
@@ -64,13 +64,12 @@ components:
           type: string
         instance:
           type: string
-    TokenResponse:
+    CurrentUser:
       type: object
       properties:
-        access_token: { type: string }
-        refresh_token: { type: string }
-        token_type: { type: string, example: "Bearer" }
-        expires_in: { type: integer, example: 3600 }
+        id: { type: string }
+        email: { type: string, nullable: true }
+        organizations: { type: array, items: { type: string } }
     Organization:
       type: object
       properties:
@@ -233,37 +232,18 @@ security:
   - bearerAuth: []
 
 paths:
-  /auth/login:
-    post:
+  /users/me:
+    get:
       tags: [auth]
-      summary: Authenticate user (returns token or MFA requirement)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                username: { type: string }
-                password: { type: string }
+      summary: "Utilisateur du jeton et organisations accessibles"
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "200":
-          description: success
+          description: utilisateur connecté
           content:
             application/json:
-              schema:
-                oneOf:
-                  - $ref: '#/components/schemas/TokenResponse'
-                  - type: object
-                    properties:
-                      mfa_required: { type: boolean }
-                      mfa_token: { type: string }
-        "401":
-          description: invalid credentials
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
+              schema: { $ref: '#/components/schemas/CurrentUser' }
 
   /organizations/{orgId}/quotes/instant:
     post:
@@ -284,6 +264,9 @@ paths:
                     product_id: { type: string }
                     selected_options: { type: array, items: { type: string } }
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "201":
           description: devis émis
           content:
@@ -302,6 +285,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/IaRequest' }
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "200":
           description: évaluation du risque
           content:
@@ -320,6 +306,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/IaRequest' }
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "200":
           description: offre personnalisée
           content:
@@ -345,6 +334,9 @@ paths:
                   maxItems: 5000
                   items: { $ref: '#/components/schemas/TelemetryEvent' }
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "202":
           description: lot accepté
           content:
@@ -364,5 +356,8 @@ paths:
         - { name: orgId, in: path, required: true, schema: { type: string } }
         - { name: customerId, in: path, required: true, schema: { type: string } }
       responses:
+        "401": { $ref: '#/components/responses/Unauthorized' }
+        "403": { $ref: '#/components/responses/Forbidden' }
+        "503": { $ref: '#/components/responses/AuthUnavailable' }
         "200":
           description: synthèse par type d'événement

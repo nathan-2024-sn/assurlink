@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AuthController } from './controllers/auth.controller';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthGuard } from './auth/auth.guard';
+import { TokenService } from './auth/token.service';
+import { UsersController } from './controllers/users.controller';
 import { QuotesController } from './controllers/quotes.controller';
 import { HealthController } from './controllers/health.controller';
 import { IaController } from './controllers/ia.controller';
@@ -10,7 +13,7 @@ import { TelemetryService } from './ia/telemetry.service';
 
 @Module({
   imports: [],
-  controllers: [RootController, AuthController, QuotesController, HealthController, IaController],
-  providers: [RiskScoringService, PersonalizationService, TelemetryService],
+  controllers: [RootController, UsersController, QuotesController, HealthController, IaController],
+  providers: [TokenService, { provide: APP_GUARD, useClass: AuthGuard }, RiskScoringService, PersonalizationService, TelemetryService],
 })
 export class AppModule {}

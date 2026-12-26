@@ -10,3 +10,10 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      # Supabase Auth, projet « assurlink ». Aucun secret ici (docs/AUTHENTIFICATION.md)
+      - key: AUTH_ISSUER
+        value: https://qgduokwiqipobyuusfgr.supabase.co/auth/v1
+      - key: AUTH_AUDIENCE
+        value: authenticated
+      - key: AUTH_ORG_CLAIM
+        value: app_metadata.org_id
