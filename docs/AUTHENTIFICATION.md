@@ -23,6 +23,8 @@ La vérification suit le standard OpenID Connect. Auth0 reste utilisable en chan
 | `AUTH_ORG_CLAIM` | `app_metadata.org_id` | `org_id` (Auth0 Organizations) |
 | `AUTH_JWKS_URI` | Laisser vide | Laisser vide |
 
+Sur Vercel, ajoutez ces variables dans Settings, Environment Variables, puis redéployez. Sur Render, `render.yaml` les contient déjà.
+
 La valeur du claim doit être identique au `{orgId}` des URL. Le claim contient un texte ou une liste.
 
 - Auth0 : l'API doit signer en RS256.
