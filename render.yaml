@@ -10,9 +10,9 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      # Supabase Auth. Render demande AUTH_ISSUER à la création (docs/AUTHENTIFICATION.md)
+      # Supabase Auth, projet « assurlink ». Aucun secret ici (docs/AUTHENTIFICATION.md)
       - key: AUTH_ISSUER
-        sync: false
+        value: https://qgduokwiqipobyuusfgr.supabase.co/auth/v1
       - key: AUTH_AUDIENCE
         value: authenticated
       - key: AUTH_ORG_CLAIM

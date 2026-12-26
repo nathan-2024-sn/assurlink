@@ -18,7 +18,7 @@ La vérification suit le standard OpenID Connect. Auth0 reste utilisable en chan
 
 | Variable | Supabase Auth (retenu) | Auth0 |
 | --- | --- | --- |
-| `AUTH_ISSUER` | `https://VOTRE-PROJET.supabase.co/auth/v1` | `https://VOTRE-DOMAINE.eu.auth0.com/` (avec la barre finale) |
+| `AUTH_ISSUER` | `https://qgduokwiqipobyuusfgr.supabase.co/auth/v1` | `https://VOTRE-DOMAINE.eu.auth0.com/` (avec la barre finale) |
 | `AUTH_AUDIENCE` | `authenticated` | Identifiant de l'API créée dans Auth0 |
 | `AUTH_ORG_CLAIM` | `app_metadata.org_id` | `org_id` (Auth0 Organizations) |
 | `AUTH_JWKS_URI` | Laisser vide | Laisser vide |
@@ -26,7 +26,19 @@ La vérification suit le standard OpenID Connect. Auth0 reste utilisable en chan
 La valeur du claim doit être identique au `{orgId}` des URL. Le claim contient un texte ou une liste.
 
 - Auth0 : l'API doit signer en RS256.
-- Supabase : le projet doit utiliser des clés de signature asymétriques. N'utilisez jamais `user_metadata` pour l'organisation, car l'utilisateur peut le modifier.
+- Supabase : le projet « assurlink » signe en ES256, une clé asymétrique acceptée par l'API. N'utilisez jamais `user_metadata` pour l'organisation, car l'utilisateur peut le modifier.
+
+## Rattacher un utilisateur à une organisation
+
+Un compte sans organisation reçoit `403` sur toutes les routes d'organisation. Dans l'éditeur SQL de Supabase :
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"org_id": "ID-ORGANISATION"}'
+where email = 'personne@exemple.sn';
+```
+
+L'utilisateur se reconnecte ensuite pour obtenir un jeton à jour.
 
 ## Limites
 
